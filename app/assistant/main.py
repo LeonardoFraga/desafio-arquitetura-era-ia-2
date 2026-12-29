@@ -1,12 +1,13 @@
 import json
 import logging
 from contextlib import asynccontextmanager
+from datetime import datetime
 
 from fastapi import FastAPI, Header, HTTPException
 from opentelemetry.trace import Span
 
 from . import cache, db, hr, knowledge, llm, retrieval, telemetry
-from .prompt import build_messages
+from .prompt import BRT, build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -42,6 +43,12 @@ def parse_model_output(text: str) -> tuple[str, list[str]]:
         return text, []
 
 
+def cache_result(scope: cache.Scope | None, found: object) -> str:
+    if scope is None:
+        return "bypass"
+    return "miss" if found is None else "hit"
+
+
 def deliver(root: Span, response: dict, origin: str) -> dict:
     root.set_attribute("app.origin", origin)
     telemetry.set_content(root, "app.answer", response["answer"])
@@ -62,24 +69,27 @@ def ask(body: AskRequest,
 
     with telemetry.span("ask", {"app.tenant_id": tenant_id, "app.employee_id": x_employee_id or ""}) as root:
         telemetry.set_content(root, "app.question", question)
+        personal = hr.is_personal(question)
+        scope = None if personal else cache.scope_for(tenant_id, datetime.now(BRT))
+        root.set_attribute("app.personal", personal)
 
         with telemetry.span("cache.exact") as span:
-            cached = cache.get_exact(question)
-            span.set_attribute("app.cache.result", "miss" if cached is None else "hit")
+            cached = cache.get_exact(scope, question)
+            span.set_attribute("app.cache.result", cache_result(scope, cached))
         if cached is not None:
             return deliver(root, cached, "exact_cache")
 
         embedding = llm.embed_question(question)
         with telemetry.span("cache.semantic") as span:
-            semantic = cache.get_semantic(embedding)
-            span.set_attribute("app.cache.result", "miss" if semantic is None else "hit")
+            semantic = cache.get_semantic(scope, embedding)
+            span.set_attribute("app.cache.result", cache_result(scope, semantic))
             if semantic is not None:
                 span.set_attribute("app.cache.similarity", semantic[1])
         if semantic is not None:
             return deliver(root, semantic[0], "semantic_cache")
 
         employee = None
-        if x_employee_id and hr.is_personal(question):
+        if x_employee_id and personal:
             with telemetry.span("hr.employee"):
                 employee = hr.get_employee(tenant_id, x_employee_id)
         with telemetry.span("retrieval.search") as span:
@@ -93,8 +103,8 @@ def ask(body: AskRequest,
                    if doc_id in titles]
         response = {"answer": answer, "sources": sources}
 
-        cache.put_exact(question, response)
-        cache.put_semantic(question, embedding, response)
+        cache.put_exact(scope, question, response)
+        cache.put_semantic(scope, question, embedding, response)
         return deliver(root, response, "model")
 
 
