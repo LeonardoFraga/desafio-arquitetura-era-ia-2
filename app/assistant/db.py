@@ -28,19 +28,26 @@ CREATE TABLE IF NOT EXISTS chunks (
     embedding VECTOR({config.EMBEDDING_DIMENSIONS}) NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS knowledge_version (
+    tenant_id TEXT PRIMARY KEY,
+    version   BIGINT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS answer_cache (
     tenant_id    TEXT NOT NULL,
+    kb_version   BIGINT NOT NULL,
     context_key  TEXT NOT NULL,
     question_key TEXT NOT NULL,
     question     TEXT NOT NULL,
     response     JSONB NOT NULL,
     created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    PRIMARY KEY (tenant_id, context_key, question_key)
+    PRIMARY KEY (tenant_id, kb_version, context_key, question_key)
 );
 
 CREATE TABLE IF NOT EXISTS semantic_cache (
     id          BIGSERIAL PRIMARY KEY,
     tenant_id   TEXT NOT NULL,
+    kb_version  BIGINT NOT NULL,
     context_key TEXT NOT NULL,
     question    TEXT NOT NULL,
     embedding   VECTOR({config.EMBEDDING_DIMENSIONS}) NOT NULL,
@@ -52,6 +59,11 @@ CREATE TABLE IF NOT EXISTS semantic_cache (
 
 def connect() -> psycopg.Connection:
     return psycopg.connect(config.DATABASE_URL, autocommit=True)
+
+
+def transaction() -> psycopg.Connection:
+    """Conexão para usar com `with`: commit na saída, rollback em qualquer exceção."""
+    return psycopg.connect(config.DATABASE_URL)
 
 
 def init(retries: int = 30) -> None:
