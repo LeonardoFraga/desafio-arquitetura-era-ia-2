@@ -27,10 +27,10 @@ def digest(text: str) -> str:
 def scope_for(tenant_id: str, now: datetime) -> Scope:
     # Tudo o que o prompt leva além de pergunta e trechos. A hora fica de fora: com ela nada seria reaproveitado.
     today = now.replace(hour=0, minute=0, second=0, microsecond=0)
-    context_key = digest(json.dumps([config.CHAT_MODEL, build_messages(tenant_id, "", [], None, today)]))
+    context_key = digest(json.dumps([config.CHAT_MODEL, build_messages("", "", [], None, today)]))
     with db.connect() as conn:
         row = conn.execute("SELECT version FROM knowledge_version WHERE tenant_id = %s", (tenant_id,)).fetchone()
-    return Scope(tenant_id, row[0] if row else 0, context_key)
+    return Scope("", row[0] if row else 0, context_key)
 
 
 def question_key(question: str) -> str:
