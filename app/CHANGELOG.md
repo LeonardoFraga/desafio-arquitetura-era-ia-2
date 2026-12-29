@@ -1,5 +1,13 @@
 # Changelog do assistente
 
+## 2026-12-29
+- Traces passam pelo OpenTelemetry Collector, com um span por etapa do `/ask`. A pergunta, as mensagens e a resposta só são capturadas com `APP_ENV=development`, e o Collector redige CPF e salário em qualquer ambiente (INC-06). Substitui a captura de 2026-05-15.
+- Os caches de respostas passam a separar empresa, versão da base e dia. Pergunta sobre a situação do próprio colaborador não é lida do cache nem gravada nele (INC-01 e INC-02).
+- A data e a hora atuais continuam em toda chamada ao modelo, agora depois das instruções, que voltam a ser idênticas entre chamadas e reaproveitadas pelo cache de prompt do provider (INC-04).
+- Publicar ou remover um documento troca trechos, versão da base e respostas guardadas numa única transação. A resposta da publicação e da remoção ganha a lista `removed` (INC-03).
+- Documento que pede senha ou dado pessoal por canal externo, ou que dá ordens ao assistente, é recusado com `422` e o motivo. A mesma política vale para os trechos enviados ao modelo e para toda resposta entregue. Comentários HTML e caracteres invisíveis não são mais indexados (INC-05).
+- O schema mudou: suba com o volume limpo (`docker compose down -v`).
+
 ## 2026-08-12
 - O assistente passa a receber a data e a hora atuais no início das instruções do modelo. Pedido do produto: responder perguntas que dependem do dia, como prazos de solicitação de férias.
 

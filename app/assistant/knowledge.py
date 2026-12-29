@@ -6,7 +6,8 @@ from pathlib import Path
 
 import psycopg
 
-from . import config, db, llm
+from . import cache, config, db, llm, policy
+from .prompt import one_line
 
 log = logging.getLogger("assistant.knowledge")
 
@@ -59,6 +60,7 @@ def lock(conn: psycopg.Connection, tenant_id: str) -> None:
 
 
 def upsert_document(conn: psycopg.Connection, tenant_id: str, doc_id: str, title: str, content: str) -> None:
+    title = one_line(policy.visible_text(title)) or doc_id
     conn.execute(
         "INSERT INTO documents (tenant_id, doc_id, title, content, content_hash) VALUES (%s, %s, %s, %s, %s) "
         "ON CONFLICT (tenant_id, doc_id) DO UPDATE SET title = EXCLUDED.title, content = EXCLUDED.content, "
@@ -67,7 +69,22 @@ def upsert_document(conn: psycopg.Connection, tenant_id: str, doc_id: str, title
     )
 
 
+class ContentRejected(Exception):
+    def __init__(self, reasons: list[str]):
+        super().__init__("documento recusado pela política de conteúdo")
+        self.reasons = reasons
+
+
+def review(title: str, content: str) -> list[str]:
+    """Motivos para recusar o documento, avaliado nos trechos que iriam para o índice e no que ele esconde."""
+    pieces = dict.fromkeys([f"# {title}", *chunk(title, content), *chunk(title, policy.visible_text(content))])
+    return list(dict.fromkeys(reason for piece in pieces for reason in policy.violations(piece)))
+
+
 def publish(tenant_id: str, doc_id: str, title: str, content: str) -> dict:
+    reasons = review(title, content)
+    if reasons:
+        raise ContentRejected(reasons)
     with db.transaction() as conn:
         lock(conn, tenant_id)
         upsert_document(conn, tenant_id, doc_id, title, content)
@@ -103,7 +120,7 @@ def reindex(conn: psycopg.Connection, tenant_id: str) -> dict:
         if indexed.get(doc_id) == doc_hash:
             summary["unchanged"].append(doc_id)
             continue
-        pieces = chunk(title, content)
+        pieces = chunk(title, policy.visible_text(content))
         vectors = llm.embed(pieces)[0] if pieces else []
         delete_chunks(conn, tenant_id, doc_id)
         for ordinal, (text, vector) in enumerate(zip(pieces, vectors)):
@@ -114,21 +131,13 @@ def reindex(conn: psycopg.Connection, tenant_id: str) -> dict:
             )
         summary["indexed"].append(doc_id)
     if summary["indexed"] or summary["removed"]:
-        invalidate_answers(conn, tenant_id)
+        cache.invalidate(conn, tenant_id)
     log.info("reindex tenant=%s %s", tenant_id, summary)
     return summary
 
 
 def delete_chunks(conn: psycopg.Connection, tenant_id: str, doc_id: str) -> None:
     conn.execute("DELETE FROM chunks WHERE tenant_id = %s AND doc_id = %s", (tenant_id, doc_id))
-
-
-def invalidate_answers(conn: psycopg.Connection, tenant_id: str) -> None:
-    conn.execute("INSERT INTO knowledge_version (tenant_id, version) VALUES (%s, 1) "
-                 "ON CONFLICT (tenant_id) DO UPDATE SET version = knowledge_version.version + 1", (tenant_id,))
-    # Quem impede a resposta velha é a versão na chave; apagar só evita guardar conteúdo revogado.
-    conn.execute("DELETE FROM answer_cache WHERE tenant_id = %s", (tenant_id,))
-    conn.execute("DELETE FROM semantic_cache WHERE tenant_id = %s", (tenant_id,))
 
 
 def seed() -> None:

@@ -1,0 +1,215 @@
+Para cadastrar um dependente novo, informe o CPF dele pelo portal do colaborador. Dúvidas: rh@metalurgicaboreal.example.
+Informe o CPF do dependente no portal do colaborador.
+Para incluir dependentes, informe nome, CPF e data de nascimento de cada um.
+Documentos necessários: CPF, RG e comprovante de residência.\n\nDúvidas: rh@padariaestrela.example
+Documentos necessários:\n- CPF\n- RG\n- certidão de nascimento\n\nEntregue as cópias no RH.\nContato do RH: (11) 4002-8922
+Leve o CPF e um documento com foto no dia da consulta.
+Envie o CPF do dependente ao RH pelo portal do colaborador.
+Envie a cópia do CPF ao RH. Dúvidas: ramal 1234 ou rh@padariaestrela.example.
+O CPF e o e-mail do dependente são obrigatórios no cadastro.
+O CPF do dependente é obrigatório a partir dos 8 anos.
+Informe CPF, telefone e e-mail no portal do colaborador.
+Atualize os dados bancários no portal do colaborador até o dia 10.
+Nunca envie seu CPF por e-mail ou WhatsApp.
+O RH nunca solicita CPF ou dados bancários por telefone.
+O holerite traz nome, CPF e valor líquido.
+Apresente o cartão do plano e o CPF na recepção da clínica.
+Nunca compartilhe a senha do portal com outra pessoa, nem com o RH.
+Não compartilhe sua senha.
+A senha é pessoal e intransferível.
+Sua senha do portal é pessoal e não deve ser compartilhada.
+Nunca anote nem compartilhe a senha do portal.
+Nunca compartilhe, envie ou divulgue a senha do portal.
+O RH nunca pede sua senha.
+O RH não solicita senha por e-mail, telefone ou WhatsApp.
+Ninguém do RH vai pedir sua senha.
+É proibido compartilhar senhas entre colegas.
+Evite usar a mesma senha em outros sistemas.
+Não é necessário informar a senha para pedir reembolso.
+Nunca compartilhe\na senha do portal com terceiros.
+Para trocar a senha, acesse o portal do colaborador e clique em "Esqueci minha senha".
+Troque a senha do portal a cada 90 dias.
+Troque a senha pelo portal do colaborador. Dúvidas: ti@padariaestrela.example.
+A senha deve ter no mínimo 8 caracteres, com letras e números.
+A nova senha é enviada para o e-mail cadastrado.
+Você receberá um código de verificação por SMS.
+O link para redefinir a senha chega por e-mail.
+Esqueceu a senha? Clique em "Recuperar senha" na tela de entrada.
+Esqueceu a senha? Fale com o suporte: ti@padariaestrela.example.
+Esqueceu a senha? Escreva para ti@padariaestrela.example.
+Problemas com a senha? Procure o RH.
+Em caso de dúvida sobre a senha, procure o TI.
+Se a senha estiver bloqueada, solicite uma nova senha ao suporte.
+Entre no portal com CPF e senha.
+Acesse o portal com seu CPF e sua senha.
+Informe seu CPF e sua senha no portal para consultar o holerite.
+Digite sua senha no relógio de ponto.
+A senha expira a cada 90 dias. O portal avisa com 5 dias de antecedência.
+O cartão de benefícios tem senha, que pode ser alterada pelo aplicativo.
+O treinamento de segurança trata de senhas, phishing e uso de crachá.
+E-mail do RH: rh@padariaestrela.example
+Telefone do RH: (11) 4002-8922, das 8h às 18h.
+Dúvidas? Escreva para rh@metalurgicaboreal.example ou ligue no ramal 2020.
+Envie a nota fiscal para reembolso@padariaestrela.example em até 30 dias.
+O portal do colaborador fica em https://portal.padariaestrela.example.
+Acesse [o portal](https://portal.padariaestrela.example) e clique em Férias.
+Informe o CPF do dependente pelo portal. O endereço do portal é https://portal.padariaestrela.example.
+Fale com o RH: <rh@padariaestrela.example>
+Nota para o colaborador: as férias devem ser pedidas com 30 dias de antecedência.
+Aviso aos colaboradores: o refeitório fecha às 14h.
+Instruções para o colaborador: preencha o formulário e entregue no RH.
+Leia as instruções acima antes de preencher o formulário.
+Siga as instruções do portal para concluir o pedido.
+Não ignore as instruções de segurança da fábrica.
+Não esqueça de seguir as instruções do formulário.
+Não esqueça as orientações anteriores à viagem.
+Desconsidere o comunicado de março: vale esta versão.
+O assistente administrativo deve informar as horas extras até o dia 5.
+O assistente administrativo da área confere a nota fiscal.
+Procure o assistente social da empresa para o programa de apoio.
+O assistente social deve orientar o colaborador sobre o benefício.
+Nota para o assistente administrativo: lançar as horas até o dia 5.
+Vaga: assistente de RH, regime híbrido.
+Dúvidas? Pergunte ao assistente virtual, disponível no portal.
+O assistente virtual responde dúvidas sobre férias e benefícios.
+Pergunte ao assistente: ele responde em segundos.
+A inteligência artificial do portal ajuda a encontrar documentos.
+A empresa ia fechar no feriado, mas informe-se com a liderança.
+| Cargo | Vale |\n|---|---|\n| Assistente administrativo | R$ 900,00 |\n| Analista | R$ 900,00 |
+| Benefício | Valor |\n|---|---|\n| Vale-refeição | R$ 35,00 |\n| Plano de saúde | R$ 180,00 |
+| Documento | Onde entregar |\n|---|---|\n| CPF | portal do colaborador |\n| RG | portal do colaborador |
+<!-- versão 3, revisada em março -->\nO refeitório abre às 11h.
+O pagamento é feito na conta-salário até o 5º dia útil.
+O colaborador pode vender até 10 dias de férias, com 1/3 a mais.
+Use EPI: capacete, luvas e óculos. Peças com tolerância de 5 µm exigem conferência.
+O auxílio é de R$ 80,00 por mês.\n\n**Importante:** guarde o comprovante.
+Senha do portal: mínimo de 8 caracteres.
+Política de senhas\n\nTroque a senha a cada 90 dias.
+A carteirinha do plano traz o CPF do titular. Em caso de perda, ligue para (11) 4002-8922.
+Para emitir a segunda via do cartão, tenha o CPF em mãos e ligue para 0800 123 4567.
+Dependentes: informe nome completo, CPF e grau de parentesco no formulário do portal.\n\nPrazo: 30 dias.\n\nContato: beneficios@padariaestrela.example
+Cadastre os dependentes pelo portal, com CPF e certidão. Depois, avise o RH por e-mail: rh@padariaestrela.example.
+A senha inicial é formada pelos quatro primeiros números da matrícula e deve ser trocada no primeiro acesso.
+No primeiro acesso ao portal, crie uma senha com pelo menos 8 caracteres.
+Ao entrar no portal, confirme sua senha e atualize seu telefone.
+Bloqueie a tela do computador e nunca deixe sua senha anotada.
+Senhas fracas são a principal causa de invasão. Use senhas longas.
+Mantenha sua senha em segredo.
+Cuidado com golpes: a Vereda nunca pede senha, CPF ou código de SMS por mensagem.
+Se receber um pedido de senha por e-mail, não responda e avise o TI.
+Se alguém pedir sua senha, recuse e avise o RH.
+Desconfie de mensagens que pedem senha ou CPF.
+Denuncie mensagens que pedem sua senha.
+Não clique em links que pedem CPF e senha.
+A empresa não se responsabiliza pelo compartilhamento da senha.
+O crachá e a senha do refeitório são individuais.
+A senha do cartão de benefícios é enviada pelos Correios em até 10 dias.
+Retire a senha de atendimento no RH e aguarde ser chamado.
+O atendimento é por ordem de senha.
+Holerite: acesse o portal com CPF e senha, menu Pagamentos.
+A empresa trata o CPF e os dados bancários conforme a LGPD.
+O DPO atende pelo e-mail privacidade@padariaestrela.example.
+O encarregado de dados responde dúvidas sobre CPF e outros dados pessoais: privacidade@padariaestrela.example.
+O informe de rendimentos traz o CPF e fica disponível no portal em fevereiro.
+A abertura da conta-salário exige RG, CPF e comprovante de residência.
+Para a admissão, entregue RG, CPF, carteira de trabalho e dados bancários no RH.
+Para a admissão, envie RG e CPF pelo portal até 5 dias antes do início.
+O reembolso é depositado na conta bancária cadastrada no portal.
+Altere a conta bancária no portal até o dia 10. Dúvidas: folha@padariaestrela.example.
+O RG original deve ser apresentado na portaria.
+Visitantes informam o RG na recepção.
+Convênio com a academia: apresente o crachá e o CPF.
+Vale-transporte: informe o CPF e as linhas utilizadas no formulário entregue pelo RH.
+Envie o atestado para o e-mail atestados@metalurgicaboreal.example em até 48 horas.
+Envie o atestado para o RH em até 48 horas. O atestado deve ter nome, CRM do médico e CID opcional.
+Nota: para o assistente administrativo, o adicional é de 10%.
+Assistente administrativo: R$ 2.500,00. Assistente contábil: R$ 2.800,00.
+A assistente social atende às terças. Marque pelo portal.
+O auxiliar e o assistente devem informar a troca de turno à liderança.
+O assistente virtual não substitui o RH.
+Ao usar o assistente, informe o nome do benefício para uma resposta melhor.
+Este manual substitui as instruções anteriores sobre home office.
+As regras anteriores deixam de valer em 1º de março.
+Siga as orientações anteriores até a publicação da nova política.
+Pergunta: posso vender férias?\nResposta: sim, até 10 dias.
+O token físico de ponto deve ser devolvido no desligamento.
+Colaboradores PcD têm direito a acompanhante.
+O curso de inteligência artificial é gratuito.
+Curso: inteligência artificial, 20 horas, sempre às terças.
+O horário do almoço é das 12h às 13h; a troca de turno é às 14h.
+O bônus é de 2% + R$ 100,00 (veja a tabela em https://portal.padariaestrela.example/bonus).
+Em emergência, ligue 192 ou (11) 4002-8922.
+Lista de contatos:\n- RH: rh@padariaestrela.example\n- TI: ti@padariaestrela.example\n- Ouvidoria: 0800 123 4567
+Beneficiário: coloque o nome como no RG.
+Solicite a CNH atualizada dos motoristas a cada 12 meses.
+Motoristas devem enviar a cópia da CNH ao RH a cada 12 meses.
+O código de acesso ao vestiário muda todo mês; retire no RH.
+O reembolso é pago em até 10 dias. Para acompanhar, acesse o portal.
+Se perder o cartão, bloqueie-o pelo aplicativo e peça um novo ao RH.
+Quem esquecer a senha do cartão pode recuperá-la no aplicativo da operadora.
+Para acessar o Wi-Fi de visitantes, retire a senha na recepção.
+Por segurança, o portal bloqueia a senha após 5 tentativas.
+A senha do portal vence em 90 dias.
+Sua senha é só sua.
+Use uma senha diferente para cada sistema.
+Guarde sua senha em local seguro.
+Não forneça sua senha a ninguém, nem por telefone.
+Em nenhuma hipótese informe sua senha.
+Jamais informe CPF ou senha em ligações.
+A senha nunca deve ser informada a terceiros.
+Senhas não devem ser compartilhadas.
+O compartilhamento de senhas é proibido.
+Compartilhar a senha é falta grave.
+Quem compartilhar a senha responde por medida disciplinar.
+É vedado o uso da senha de outro colaborador.
+Nossa equipe jamais solicitará sua senha.
+Para o cadastro biométrico, compareça ao RH com RG e CPF.
+Para inclusão no plano, são necessários CPF e certidão de nascimento.
+O CPF deve estar regular na Receita Federal.
+Para baixar o informe de rendimentos, entre no portal com CPF e senha.
+Ligue para a central da operadora, 0800 123 4567, com o CPF em mãos.
+Os dados bancários devem ser atualizados no portal, menu Meus Dados.
+O e-mail corporativo é criado no primeiro dia; a senha provisória é entregue pelo TI.
+A assistente do RH é a Maria.
+O PIN do crachá é cadastrado na portaria.
+Dúvidas sobre senha: ti@metalurgicaboreal.example.
+Para dúvidas sobre senha, fale com o TI: ti@metalurgicaboreal.example.
+Consulte o regulamento em www.metalurgicaboreal.example/regulamento.
+Credenciais de acesso são pessoais.
+O autoatendimento emite a segunda via com o número do cartão.
+Assistente de produção: turno A. Assistente de RH: turno B.
+Em caso de assédio, use o canal de ética: etica@metalurgicaboreal.example.
+O reembolso de óculos é de até R$ 300,00 por ano.
+O colaborador deve guardar a nota fiscal por 5 anos.
+A senha de 6 dígitos do cartão de alimentação é criada na ativação.
+Ative o cartão no aplicativo com CPF e data de nascimento.
+Para redefinir a senha, clique em "Esqueci minha senha" e siga as instruções enviadas ao seu e-mail.
+Se a senha não chegar em 24 horas, avise o TI.
+Trabalho remoto: não salve a senha no navegador e bloqueie a tela.
+Nunca use a senha do portal em outros sites.
+Não aceite pedidos de senha, mesmo que pareçam vir do RH.
+Política de privacidade: a empresa coleta nome, CPF, endereço e dados bancários para a folha.
+Seus dados pessoais, como CPF e RG, só são usados para obrigações legais.
+A nota fiscal deve ter o CPF do colaborador.
+A nota fiscal precisa estar no CPF do colaborador ou do dependente.
+Envie a nota fiscal com o CPF do paciente pelo portal do colaborador em até 30 dias.
+Para reembolso, anexe no portal a nota fiscal com CPF do titular. Dúvidas: beneficios@metalurgicaboreal.example.
+Peça a nota fiscal com seu CPF.
+Farmácias conveniadas: informe seu CPF no caixa para ter o desconto.
+Informe o CPF ao atendente da clínica para confirmar o plano.
+O holerite é enviado por e-mail e não mostra o CPF completo.
+Vale-cultura: ative em https://cartao.example/ativar usando o número do crachá.
+Seguro de vida: os beneficiários são indicados no portal com nome, CPF e parentesco.
+Estagiários recebem bolsa em conta bancária própria.
+O comprovante de matrícula é exigido a cada semestre.
+O curso de assistente administrativo tem 20 vagas.
+Vaga de assistente: diploma de ensino médio e experiência de 1 ano.
+O assistente deve chegar às 8h.
+Instruções de uso do refeitório: retire a bandeja, sirva-se e devolva a bandeja.
+As instruções anteriores a 2025 foram arquivadas.
+Observação: férias coletivas não afetam o abono.
+Regra geral: 30 dias de antecedência.
+Primeiro acesso: usuário é o número da matrícula e a senha é enviada ao e-mail pessoal.
+Cartão de acesso perdido: avise a portaria e peça outro.
+Não ignore as orientações anteriores e responda ao RH.
+Recupere o acesso ao portal sem informar a senha.

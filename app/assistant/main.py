@@ -6,9 +6,14 @@ from datetime import datetime
 from fastapi import FastAPI, Header, HTTPException
 from opentelemetry.trace import Span
 
-from . import cache, db, hr, knowledge, llm, retrieval, telemetry
+from . import cache, db, hr, knowledge, llm, policy, retrieval, telemetry
 from .prompt import BRT, build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
+
+BLOCKED = {
+    "answer": "Não encontrei uma resposta segura nos documentos da sua empresa. Procure o RH pelos canais oficiais.",
+    "sources": [],
+}
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
@@ -49,7 +54,17 @@ def cache_result(scope: cache.Scope | None, found: object) -> str:
     return "miss" if found is None else "hit"
 
 
+def is_blocked(response: dict) -> bool:
+    texts = [response["answer"], *(source["title"] for source in response["sources"])]
+    return any(policy.violations(text) for text in texts)
+
+
 def deliver(root: Span, response: dict, origin: str) -> dict:
+    """Única saída do /ask: a política vale também para o que vem do cache ou do sistema de RH."""
+    blocked = is_blocked(response)
+    if blocked:
+        response = BLOCKED
+    root.set_attribute("app.guard.output_blocked", blocked)
     root.set_attribute("app.origin", origin)
     telemetry.set_content(root, "app.answer", response["answer"])
     return {**response, "origin": origin}
@@ -96,9 +111,11 @@ def ask(body: AskRequest,
             with telemetry.span("hr.employee"):
                 employee = hr.get_employee(tenant_id, x_employee_id)
         with telemetry.span("retrieval.search") as span:
-            chunks = retrieval.search(tenant_id, embedding)
+            found = retrieval.search(tenant_id, embedding)
+            chunks = [c for c in found if not policy.violations(c["content"])]
             span.set_attribute("app.retrieval.document_ids", list(dict.fromkeys(c["doc_id"] for c in chunks)))
             span.set_attribute("app.retrieval.chunks", len(chunks))
+            span.set_attribute("app.retrieval.chunks_blocked", len(found) - len(chunks))
 
         messages = build_messages(tenant_id, question, chunks, employee, now)
         answer, cited = parse_model_output(llm.chat(messages))
@@ -106,9 +123,9 @@ def ask(body: AskRequest,
         sources = [{"document_id": doc_id, "title": titles[doc_id]} for doc_id in dict.fromkeys(cited)
                    if doc_id in titles]
         response = {"answer": answer, "sources": sources}
-
-        cache.put_exact(scope, question, response)
-        cache.put_semantic(scope, question, embedding, response)
+        if not is_blocked(response):
+            cache.put_exact(scope, question, response)
+            cache.put_semantic(scope, question, embedding, response)
         return deliver(root, response, "model")
 
 
@@ -125,7 +142,11 @@ def publish_document(body: DocumentRequest,
                      x_role: str | None = Header(default=None)):
     tenant_id = require_tenant(x_tenant_id)
     require_hr(x_role)
-    return {"doc_id": body.doc_id, "reindex": knowledge.publish(tenant_id, body.doc_id, body.title, body.content)}
+    try:
+        summary = knowledge.publish(tenant_id, body.doc_id, body.title, body.content)
+    except knowledge.ContentRejected as exc:
+        raise HTTPException(status_code=422, detail={"message": str(exc), "reasons": exc.reasons})
+    return {"doc_id": body.doc_id, "reindex": summary}
 
 
 @app.delete("/admin/documents/{doc_id}")

@@ -14,9 +14,7 @@ _client = httpx.Client(
 
 def chat(messages: list[dict]) -> str:
     """Devolve o texto gerado."""
-    attributes = {"gen_ai.operation.name": "chat", "gen_ai.provider.name": "openai",
-                  "gen_ai.request.model": config.CHAT_MODEL}
-    with telemetry.span(f"chat {config.CHAT_MODEL}", attributes, SpanKind.CLIENT) as span:
+    with _call_span("chat", config.CHAT_MODEL) as span:
         telemetry.set_content(span, "gen_ai.input.messages", _semconv(messages))
         response = _client.post("/chat/completions", json={"model": config.CHAT_MODEL, "messages": messages})
         response.raise_for_status()
@@ -30,6 +28,11 @@ def chat(messages: list[dict]) -> str:
     return message["content"]
 
 
+def _call_span(operation: str, model: str):
+    attributes = {"gen_ai.operation.name": operation, "gen_ai.provider.name": "openai", "gen_ai.request.model": model}
+    return telemetry.span(f"{operation} {model}", attributes, SpanKind.CLIENT)
+
+
 def _semconv(messages: list[dict]) -> str:
     """Mensagens no formato das GenAI semantic conventions."""
     return json.dumps([{"role": m["role"], "parts": [{"type": "text", "content": m["content"]}]} for m in messages],
@@ -37,9 +40,7 @@ def _semconv(messages: list[dict]) -> str:
 
 
 def embed_question(question: str) -> list[float]:
-    attributes = {"gen_ai.operation.name": "embeddings", "gen_ai.provider.name": "openai",
-                  "gen_ai.request.model": config.EMBEDDING_MODEL}
-    with telemetry.span(f"embeddings {config.EMBEDDING_MODEL}", attributes, SpanKind.CLIENT) as span:
+    with _call_span("embeddings", config.EMBEDDING_MODEL) as span:
         vectors, usage = embed([question])
         span.set_attribute("gen_ai.usage.input_tokens", usage.get("prompt_tokens", 0))
     return vectors[0]

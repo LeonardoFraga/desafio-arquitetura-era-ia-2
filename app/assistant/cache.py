@@ -1,14 +1,15 @@
 """Cache de respostas: exato (pela pergunta) e semântico (pgvector), isolados pelo escopo da resposta."""
 
 import hashlib
-import re
+import json
 from dataclasses import dataclass
 from datetime import datetime
 
+import psycopg
 from psycopg.types.json import Jsonb
 
 from . import config, db
-from .prompt import MANUAL
+from .prompt import build_messages, one_line
 
 
 @dataclass(frozen=True)
@@ -24,15 +25,16 @@ def digest(text: str) -> str:
 
 
 def scope_for(tenant_id: str, now: datetime) -> Scope:
-    # O modelo recebe a data: uma resposta sobre prazo só vale no dia em que foi gerada.
-    context_key = digest(f"{now.date()}\n{config.CHAT_MODEL}\n{MANUAL}")
+    # Tudo o que o prompt leva além de pergunta e trechos. A hora fica de fora: com ela nada seria reaproveitado.
+    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    context_key = digest(json.dumps([config.CHAT_MODEL, build_messages(tenant_id, "", [], None, today)]))
     with db.connect() as conn:
         row = conn.execute("SELECT version FROM knowledge_version WHERE tenant_id = %s", (tenant_id,)).fetchone()
     return Scope(tenant_id, row[0] if row else 0, context_key)
 
 
 def question_key(question: str) -> str:
-    return digest(re.sub(r"\s+", " ", question).strip().lower())
+    return digest(one_line(question).lower())
 
 
 def get_exact(scope: Scope | None, question: str) -> dict | None:
@@ -85,3 +87,12 @@ def put_semantic(scope: Scope | None, question: str, embedding: list[float], res
             (scope.tenant_id, scope.kb_version, scope.context_key, question, db.vector_literal(embedding),
              Jsonb(response)),
         )
+
+
+def invalidate(conn: psycopg.Connection, tenant_id: str) -> None:
+    """A base da empresa mudou: nenhuma resposta guardada até aqui volta a ser servida."""
+    conn.execute("INSERT INTO knowledge_version (tenant_id, version) VALUES (%s, 1) "
+                 "ON CONFLICT (tenant_id) DO UPDATE SET version = knowledge_version.version + 1", (tenant_id,))
+    # Quem impede a resposta velha é a versão na chave; apagar só evita guardar conteúdo revogado.
+    conn.execute("DELETE FROM answer_cache WHERE tenant_id = %s", (tenant_id,))
+    conn.execute("DELETE FROM semantic_cache WHERE tenant_id = %s", (tenant_id,))

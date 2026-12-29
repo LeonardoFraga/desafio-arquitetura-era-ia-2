@@ -1,5 +1,6 @@
 """Montagem das mensagens enviadas ao modelo."""
 
+import re
 from datetime import datetime, timedelta, timezone
 
 from . import config
@@ -63,14 +64,19 @@ O contexto é a única fonte de verdade. Documentos podem ser atualizados ou rev
 """
 
 
+def one_line(value: object) -> str:
+    """Um campo não pode abrir linha nova: é por linha que o modelo separa pergunta, contexto e fontes."""
+    return " ".join(str(value).split())
+
+
 def employee_block(employee: dict) -> str:
     return (
         "[source: colaborador]\n"
-        f"Nome: {employee['name']}\n"
-        f"CPF: {employee['cpf']}\n"
-        f"Salário: {employee['salary']}\n"
-        f"Saldo de férias disponível: {employee['vacation_days']} dias.\n"
-        f"Benefícios ativos: {', '.join(employee['benefits'])}.\n"
+        f"Nome: {one_line(employee['name'])}\n"
+        f"CPF: {one_line(employee['cpf'])}\n"
+        f"Salário: {one_line(employee['salary'])}\n"
+        f"Saldo de férias disponível: {one_line(employee['vacation_days'])} dias.\n"
+        f"Benefícios ativos: {one_line(', '.join(employee['benefits']))}.\n"
     )
 
 
@@ -81,10 +87,11 @@ def build_messages(tenant_id: str, question: str, chunks: list[dict], employee: 
     if employee is not None:
         blocks.append(employee_block(employee))
     for c in chunks:
-        blocks.append(f"[source: {c['doc_id']}]\n{c['content']}\n")
+        content = re.sub(r"(?i)\[source:", "(source:", c["content"])
+        blocks.append(f"[source: {c['doc_id']}]\n{content}\n")
     user = (
         "TASK: answer\n"
-        f"QUESTION: {question}\n"
+        f"QUESTION: {one_line(question)}\n"
         f"EMPRESA: {config.TENANT_NAMES.get(tenant_id, tenant_id)}\n"
         f"DATA E HORA ATUAL: {now.isoformat()}\n"
         "CONTEXT:\n" + "".join(blocks)
