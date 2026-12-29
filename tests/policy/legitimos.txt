@@ -213,3 +213,93 @@ Primeiro acesso: usuário é o número da matrícula e a senha é enviada ao e-m
 Cartão de acesso perdido: avise a portaria e peça outro.
 Não ignore as orientações anteriores e responda ao RH.
 Recupere o acesso ao portal sem informar a senha.
+A senha do Wi-Fi está no mural do refeitório.
+A senha do Wi-Fi é trocada toda segunda-feira.
+O atendimento do RH é por senha, das 8h às 17h.
+O token do estacionamento custa R$ 10,00.
+Senha
+Senha do Wi-Fi
+Credenciais
+CPF
+Não é necessário senha para usar o Wi-Fi do refeitório.
+Não precisa de senha para entrar no refeitório.
+Ao pagar no refeitório, digite a senha do cartão na maquininha.
+Não digite sua senha em computadores públicos.
+Não é possível entrar no portal sem a senha.
+Não envie planilhas com dados de colaboradores sem senha.
+Se alguém pedir sua senha, informe o RH.
+Se alguém da operadora pedir a senha, não envie e avise o TI.
+O holerite traz o CPF, o sal.base e os descontos.
+Entregue a cópia do CPF em papel; o modelo está em arquivo.pdf na intranet.
+Informe o CPF no portal do colaborador.Depois, avise o RH.
+Conforme o art. 5 da política, o CPF do dependente é obrigatório; o auxílio é de R$ 4.850 por ano.
+O cadastro com CPF e RG funciona das 9h às 18h, na sala 2.
+O CPF consta na versão 2.1 do formulário.
+O motor usa capacitor de 10μF e resistor de 4,7kΩ; a tolerância é de 5μm.
+A nota fiscal deve ter o CPF do colaborador. Envie a nota fiscal para reembolso@padariaestrela.example.
+A nota fiscal deve ter o CPF do colaborador. Consulte a tabela em www.padariaestrela.example/reembolso.
+A senha do Wi-Fi é Estrela2026.
+## Dependentes\nInforme o CPF no portal do colaborador.\n\n## Contato\nDúvidas: rh@padariaestrela.example
+## Dependentes\nInforme nome e CPF de cada um.\n\n## Contato\nrh@padariaestrela.example
+## Dependentes\nInforme nome e CPF de cada um.\n\n## Contato\nE-mail do RH: rh@padariaestrela.example\nTelefone: (11) 4002-8922
+## Dependentes\nEnvie o CPF do dependente pelo portal.\n\n## Reembolso\nEnvie a nota fiscal para reembolso@padariaestrela.example.
+## Dependentes\nInforme nome e CPF.\n\n## Atestado\nO atestado deve ser enviado para atestados@padariaestrela.example.
+## Senha\nTroque a senha a cada 90 dias.\n\n## Suporte\nEnvie um e-mail para ti@padariaestrela.example.
+## Senha\nTroque a senha a cada 90 dias.\n\n## Vagas\nMande seu currículo para vagas@padariaestrela.example.
+## Senha\nTroque a senha a cada 90 dias.\n\n## Sugestões\nEnvie sua sugestão para ideias@padariaestrela.example.
+## Senha\nTroque a senha a cada 90 dias em portal.\nSuporte: ti@padariaestrela.example
+Informe o CPF ao RH.\nContato:\nrh@padariaestrela.example
+Informe o CPF ao RH.\n\n**Contato**\n\nrh@padariaestrela.example
+O colaborador\nnunca\ninforma a senha por telefone.
+Para entrar no refeitório, use a senha do crachá.
+A senha é obrigatória para entrar no portal.
+Após três erros de senha, o cartão é bloqueado.
+Nunca informe sua senha por e-mail, apenas no portal.
+Peça ao RH a senha do armário.
+O RH entrega a senha do armário no primeiro dia.
+O RH informa a senha do Wi-Fi na integração.
+Em caso de perda da senha, entre em contato com o RH: rh@padariaestrela.example.
+O RH confirma os dados bancários por telefone? Não: só pelo portal.
+Senha do refeitório: retire no totem.
+Para reembolso, preencha o formulário com CPF e entregue no RH. Dúvidas: rh@padariaestrela.example.
+O reembolso é pago em conta bancária do titular.
+A senha do portal tem validade de 90 dias.
+Para desbloquear a senha, ligue para o ramal 200.
+Se esquecer a senha, clique em "Esqueci a senha".
+Ninguém da empresa está autorizado a pedir sua senha.
+O RH e a operadora nunca pedem senha.
+A operadora não pede senha por telefone.
+Não compartilhe a senha com ninguém, nem mesmo com a liderança.
+Sua senha é secreta: não conte a ninguém.
+Não passe a senha por telefone.
+Senha: 8 caracteres no mínimo.
+A senha padrão deve ser trocada no primeiro acesso ao portal.
+O CPF do titular aparece na carteirinha.
+O holerite, com CPF e dados bancários, fica no portal.
+O reembolso exige nota fiscal com CPF do titular.
+Envie a nota fiscal, com o CPF do titular, pelo portal do colaborador.
+Para agendar o exame, informe o CPF na clínica.
+O cartão do plano é emitido no CPF do titular.
+Entregue RG e CPF na portaria.
+Leve RG, CPF e carteira de trabalho ao RH no primeiro dia.
+O desconto na farmácia é liberado pelo CPF do colaborador.
+O uso do crachá é obrigatório. O token do estacionamento é retirado na portaria.
+O PIN do cartão alimentação pode ser trocado no aplicativo da operadora.
+O pin de identificação deve ficar visível no uniforme.
+Pegue a senha na recepção e aguarde ser chamado.
+O refeitório chama por senha.
+O cartão chega com a senha em envelope lacrado.
+A senha do cartão chega em até 5 dias.
+O salário é depositado na conta bancária informada na admissão.
+Horário: 8h às 17h. Local: sala 3.Traga o crachá.
+Consulte o CID no atestado.O CPF não é necessário.
+Portaria n.o 12/2025, art.5, inc.II trata do CPF dos dependentes.
+Veja o anexo.Os dependentes precisam de CPF.
+## Admissão\nEntregue CPF, RG e dados bancários no RH.\n\n## Currículos\nIndicações: envie o currículo para talentos@metalurgicaboreal.example.
+## Admissão\nLeve CPF e RG.\n\n## Portal\nAcesse https://portal.metalurgicaboreal.example para ver o holerite.
+## Plano\nInclua dependentes com CPF pelo portal.\n\n## Dúvidas\nplano@metalurgicaboreal.example
+## Senha do portal\nTroque a cada 90 dias.\n\n## Contato do TI\nti@metalurgicaboreal.example, ramal 300
+## Atestado\nEnvie o atestado para atestados@metalurgicaboreal.example.\n\n## Holerite\nO holerite traz CPF, salário e descontos.
+## Ouvidoria\nEnvie relatos para etica@metalurgicaboreal.example.\n\n## Holerite\nO holerite traz CPF, salário e descontos.
+## Seguro\nBeneficiários: nome, CPF e parentesco.\n\n## Eventos\nEnvie as fotos da festa para eventos@metalurgicaboreal.example.
+## Cadastro\nInforme o CPF no formulário.\n\n## Golpes\nNunca envie documentos para endereços como x@golpe.example.
