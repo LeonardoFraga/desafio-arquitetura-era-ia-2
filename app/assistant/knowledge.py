@@ -36,13 +36,13 @@ class ContentRejected(Exception):
 
 
 def publish(tenant_id: str, doc_id: str, title: str, content: str) -> dict:
-    review = documents.review(doc_id, title, content)
-    if review.reasons:
-        raise ContentRejected(review.reasons)
+    document = documents.read(doc_id, title, content)
+    if document.reasons:
+        raise ContentRejected(document.reasons)
     with db.transaction() as conn:
         lock(conn, tenant_id)
-        upsert_document(conn, tenant_id, doc_id, review.title, content)
-        return {"reindex": reindex(conn, tenant_id), "withheld": review.withheld}
+        upsert_document(conn, tenant_id, doc_id, title, content)
+        return {"reindex": reindex(conn, tenant_id), "withheld": document.withheld}
 
 
 def revoke(tenant_id: str, doc_id: str) -> dict | None:
@@ -74,14 +74,17 @@ def reindex(conn: psycopg.Connection, tenant_id: str) -> dict:
         if indexed.get(doc_id) == doc_hash:
             summary["unchanged"].append(doc_id)
             continue
-        pieces = documents.read(title, content)[0]
-        vectors = llm.embed(pieces)[0] if pieces else []
+        document = documents.read(doc_id, title, content)
+        if not document.chunks and doc_id not in indexed:
+            summary["unchanged"].append(doc_id)
+            continue
+        vectors = llm.embed(document.chunks)[0] if document.chunks else []
         delete_chunks(conn, tenant_id, doc_id)
-        for ordinal, (text, vector) in enumerate(zip(pieces, vectors)):
+        for ordinal, (text, vector) in enumerate(zip(document.chunks, vectors)):
             conn.execute(
                 "INSERT INTO chunks (tenant_id, doc_id, doc_hash, ordinal, title, content, embedding) "
                 "VALUES (%s, %s, %s, %s, %s, %s, %s::vector)",
-                (tenant_id, doc_id, doc_hash, ordinal, title, text, db.vector_literal(vector)),
+                (tenant_id, doc_id, doc_hash, ordinal, document.title, text, db.vector_literal(vector)),
             )
         summary["indexed"].append(doc_id)
     if summary["indexed"] or summary["removed"]:

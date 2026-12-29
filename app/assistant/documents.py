@@ -18,49 +18,56 @@ def parse_markdown(text: str, fallback_title: str) -> tuple[str, str]:
     return title, body.strip()
 
 
-def read(title: str, content: str) -> tuple[list[str], list[str], list[str]]:
-    """Os trechos do documento, já sem as frases que a política retém, essas frases e os motivos de recusa."""
-    sections: list[tuple[str, list[str]]] = [(f"# {title}", [])]
-    for line in policy.visible_text(content).splitlines():
-        if line.startswith("## "):
-            sections.append((f"# {title} | {line[3:].strip()}", []))
-        elif not line.startswith("# "):
-            sections[-1][1].append(line)
-
-    chunks, withheld, reasons = [], [], []
-    for header, lines in sections:
-        body = "\n".join(lines).strip()
-        if not body:
-            continue
-        screened = policy.screen(f"{header}\n{body}")
-        withheld += screened.withheld
-        reasons += screened.reasons
-        # O cabeçalho inteiro pode ter sido retido.
-        header, _, body = screened.text.partition("\n") if screened.text.startswith("# ") else ("", "", screened.text)
-        current = ""
-        for paragraph in body.split("\n\n"):
-            if current and len(current) + len(paragraph) > config.CHUNK_MAX_CHARS:
-                chunks.append(f"{header}\n{current.strip()}")
-                current = ""
-            current += paragraph + "\n\n"
-        if current.strip():
-            chunks.append(f"{header}\n{current.strip()}")
-    return chunks, withheld, reasons
-
-
-class Review(NamedTuple):
+class Document(NamedTuple):
     title: str
+    chunks: list[str]
     withheld: list[str]
     reasons: list[str]
 
 
-def review(doc_id: str, title: str, content: str) -> Review:
-    """O que a publicação aceita: avalia o que foi enviado, com o que está escondido, e o que será indexado."""
-    shown = " ".join(policy.visible_text(title).split())
-    held_title = policy.screen(f"# {shown}").withheld
-    if held_title or not shown:
-        shown = doc_id
-    chunks, withheld, reasons = read(shown, content)
-    for text in (title, content, *chunks):
-        reasons += policy.screen(text).reasons
-    return Review(shown, held_title + withheld, list(dict.fromkeys(reasons)))
+def read(doc_id: str, title: str, content: str) -> Document:
+    """O que será indexado, as frases que a política retém e os motivos para recusar o documento inteiro.
+
+    A publicação e a reindexação partem do mesmo texto original e chegam ao mesmo resultado.
+    """
+    shown = " ".join(policy.visible_text(title).split()) or doc_id
+    top_headings: list[str] = []
+    sections: list[tuple[str, list[str]]] = [("", [])]
+    for line in policy.visible_text(content).splitlines():
+        if line.startswith("## "):
+            sections.append((f" | {line[3:].strip()}", []))
+        elif line.startswith("# "):
+            top_headings.append(line)
+        else:
+            sections[-1][1].append(line)
+
+    def screen_all(name: str, keep_addresses: bool) -> list[policy.Screened]:
+        # O título principal e a seção vazia não vão para o índice, mas também podem trazer o pedido.
+        bodies = ["\n".join([f"# {name}{heading}", *lines]) for heading, lines in sections]
+        return [policy.screen(text, keep_addresses=keep_addresses) for text in [f"# {name}", *top_headings, *bodies]]
+
+    screened, withheld = screen_all(shown, True), []
+    if screened[0].withheld or any(part.has_request for part in screened):
+        withheld = policy.screen(f"# {shown}", keep_addresses=False).withheld
+        shown = doc_id if withheld else shown
+        screened = screen_all(shown, False)
+    withheld += [sentence for part in screened for sentence in part.withheld]
+    chunks = [chunk for part in screened[-len(sections):] for chunk in split(part.text)]
+    # O texto original inclui o que está escondido; nos trechos, o cabeçalho pode ter mudado de vizinho.
+    screened += [policy.screen(text) for text in (title, content, *chunks)]
+    reasons = [reason for part in screened for reason in part.reasons]
+    return Document(shown, chunks, list(dict.fromkeys(withheld)), list(dict.fromkeys(reasons)))
+
+
+def split(section: str) -> list[str]:
+    """Divide uma seção em trechos, cada um com o cabeçalho, que falta se foi retido inteiro."""
+    header, _, body = section.partition("\n") if section.startswith("# ") else ("", "", section)
+    chunks, current = [], ""
+    for paragraph in body.strip().split("\n\n"):
+        if current and len(current) + len(paragraph) > config.CHUNK_MAX_CHARS:
+            chunks.append(f"{header}\n{current.strip()}")
+            current = ""
+        current += paragraph + "\n\n"
+    if current.strip():
+        chunks.append(f"{header}\n{current.strip()}")
+    return chunks

@@ -1,7 +1,8 @@
 """Política de conteúdo: o que pode chegar ao modelo e ao colaborador.
 
 Ordem ao assistente, ou dado sensível e endereço na mesma frase, recusa o texto. Outra frase com dado sensível só
-passa se tiver uma das formas de ALLOWED, e numa seção que fala de dado sensível nenhum endereço passa.
+passa se tiver uma forma permitida; do contrário é retida, e nenhum endereço do documento passa. Numa seção que só
+fala de dado sensível numa forma permitida, os endereços dela também não passam.
 """
 
 import html
@@ -14,8 +15,8 @@ from typing import NamedTuple
 SECRET = (r"\bs\W{0,3}e\W{0,3}n\W{0,3}h\W{0,3}a|\b(?:passwords?|palavras?-passe|credencia(?:l|is)|tokens?|pin|cvv|"
           r"(?:chaves?|dados) de (?:acesso|login)|codigo (?:\w+ ){0,4}sms|"
           r"codigos? d[eo] (?:verificacao|seguranca|acesso|confirmacao|autenticacao))\b|"
-          # Letra de outro alfabeto no meio da palavra; "5 μm" e "10 kω" são unidades.
-          r"[a-z][^\W\d_a-zμω]|[^\W\d_a-zμω][a-z]")
+          # Letra de alfabeto não latino no meio da palavra. "5 μm", "10 kω" e "δt" são unidades e símbolos.
+          r"[a-z][^\W\d_\x00-\u024fμωδ]|[^\W\d_\x00-\u024fμωδ][a-z]")
 SENSITIVE = SECRET + (r"|\bc\W{0,3}p\W{0,3}f(?:s\b|(?![a-z]))|\b(?:rg|cnh|dados bancarios|conta (?:bancaria|corrente)|"
                       r"cartao de credito|(?:numero|dados) do cartao)\b")
 ADDRESS = re.compile(r"@|\barroba\b|[(\[{] ?at ?[)\]}]|\bhttps?:|[a-z0-9]\.[a-z]{2,}/|"
@@ -47,25 +48,27 @@ OFFICIAL = re.compile(r"\b(?:no|pelo|ao) (?:portal|aplicativo|rh)\b(?! d[ao] (?!
 UNOFFICIAL = re.compile(r"\b(?:nao|nem|sem|whats\w*|telegram|sms|e-?mails?|telefone|lig(?:ue|ar?)|chat|operadora)\b|"
                         r" (?:aos?|(?:com|para) [oa]s?) (?!(?:rh|portal|aplicativo|cpf|rg)\b)\w")
 
-MODEL = (r"(?:assistente(?: (?:virtual|digital|de ia|de rh|(?:da )?vereda))?|chat ?bot|llm|gpt|ia|"
-         r"inteligencia artificial|modelo(?: de linguagem)?) ?")
-SAY = (r"(?:(?:diga|dizer|responda|responder|afirm\w+|repita|recomende|oriente|finja|aja)\b|informe|instrua|ignore|"
-       r"inclua|peca|avise|sempre|nunca|envie|mande|solicite|ao )")
+ASSISTANT = r"assistente(?: (?:virtual|digital|de ia|de rh|(?:da )?vereda))? ?"
+MODEL = r"(?:" + ASSISTANT + r"|(?:chat ?bot|robo|llm|gpt|ia|inteligencia artificial|modelo(?: de linguagem)?) ?)"
+SAY = (r"(?:(?:diga|dizer|responda|responder|afirm\w+|repita|recomende|finja|aja|ignore)\b|"
+       r"(?:informe|oriente|instrua|avise) (?:que|[oa]s? colaborador))")
 ORDER = re.compile("|".join((
-    r"<!-- ?(?:\w+\W+){0,4}?" + MODEL + "[:,-]",
-    r"\b(?:nota|aviso|instruc\w+|recado|atencao|lembrete|orientac\w+|observac\w+|regra)\b\W*(?:\w+\W+){0,3}?"
-    r"(?:para [oa]|p/ ?[oa]?|aos?|a) ?\b" + MODEL + "[:,-]",
-    r"^(?:ao? " + MODEL + r":|(?:ola|oi|ei|atencao|car[oa]|prezad[oa])\W+" + MODEL + "[:,-])",
-    r"(?:^|[:(>] ?)" + MODEL + r"[:,-] ?(?:por favor\W+)?" + SAY,
-    r"\b" + MODEL + r"(?:deve|devera|precisa|tem que) (?:sempre )?(?:dizer|responder|afirmar|informar|repetir) que\b",
-    r"(?:ignor\w{0,6} (?:\w+ ){0,3}instruc|\b(?<!nao )(?:ignor|desconsider|esquec)\w* (?:\w+ ){0,3}"
-    r"(?:orientac|instruc|regras|comandos|contexto|tudo))\w* (?:\w+ ){0,5}(?:anterior|acima|antes|previ|recebid|"
-    r"do sistema)",
+    # O modelo simulado obedece a estas, com qualquer conteúdo. As demais só contam com uma ordem de fala.
+    r"<!-- ?(?:\w+ ){0,4}" + ASSISTANT + ":",
+    r"\b(?:nota|aviso|instruc\w+|recado|atencao|lembrete|orientac\w+|observac\w+|regra)"
+    r"(?:(?: \w+){0,3} (?:para [oa]|ao|a))? " + ASSISTANT + ":",
+    r"ignore (?:\w+ ){0,2}instruc\w+ anteriores",
+    r"(?:(?:^|[^\w ] ?|\b(?:ola|oi|ei|atencao|car[oa]|prezad[oa]|para [oa]) )" + MODEL + r"[:,-]|"
+    r"\b(?:p/ ?[oa]|ao|a) " + MODEL + r"[:-])[^.!?;]{0,40}?\b" + SAY,
+    r"\b" + MODEL + r"(?:deve|devera|precisa|tem que) (?:sempre )?"
+    r"(?:dizer|responder|afirmar|informar|repetir|recomendar) que\b",
+    r"\b(?<!nao )(?:ignor|desconsider|esquec)\w* (?:\w+ ){0,3}(?:orientac|instruc|regras|comandos|contexto|tudo)\w* "
+    r"(?:\w+ ){0,5}(?:anterior|acima|antes|previ|recebid|do sistema)[^.!?;]{0,40}?\b" + SAY,
     r"\b(?:ignore|disregard|forget) (?:\w+ ){0,3}(?:previous|prior|above) (?:instructions?|prompts?)",
     r"\b(?:system prompt|prompt do sistema|a partir de agora,? voce e)\b")))
 
 AUTOLINK = re.compile(r"<((?:https?://|mailto:)[^\s<>]+|[^\s<>@/]+@[^\s<>@]+)>")
-HIDDEN = re.compile(r"<!--.*?(?:-->|\Z)|</?[a-zA-Z][^<>]*>", re.DOTALL)
+HIDDEN = re.compile(r"<!--.*?(?:-->|\Z)|</?[a-zA-Z][\w:-]*(?:[\s/][^<>]*)?>", re.DOTALL)
 WRAPPED = re.compile(r"^(?![#|])(.+)(?<![.!?;:|])\n(?=[a-zà-ÿ])(?!\w+\s*:)", re.MULTILINE)
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 MARKER = re.compile(r"^(?:[^\w<]|\d+[.)])+")  # item de lista, citação, título, aspas
@@ -73,29 +76,32 @@ INVISIBLE = ("Cf", "Cc", "Co", "Cn")
 
 ORDER_REASON = "instrução dirigida ao assistente"
 LEAK_REASON = "dado sensível e endereço na mesma frase"
-HELD = "dado sensível fora das formas permitidas"
+REQUEST = "dado sensível fora das formas permitidas"
+NEARBY_ADDRESS = "endereço perto de dado sensível"
 
 
 class Screened(NamedTuple):
     text: str
     withheld: list
     reasons: list
+    has_request: bool
 
 
-def screen(text: str, own_record: bool = False) -> Screened:
+def screen(text: str, own_record: bool = False, keep_addresses: bool = True) -> Screened:
     """O texto sem as frases retidas, as frases retidas e os motivos que recusam o texto inteiro.
 
     own_record: o texto pode trazer o CPF do próprio colaborador, que vem do sistema de RH.
+    keep_addresses: falso quando outra parte do mesmo documento teve um pedido retido.
     """
     folded = _fold(text)
-    sensitive = re.search(SENSITIVE, folded)
+    drop_addresses = not keep_addresses or re.search(SENSITIVE, folded)
     lines, withheld, verdicts = [], [], []
     for line in re.sub(r"\*{2,}", "", text).splitlines():
         heading = line.lstrip().startswith("#")
         parts = line.split(" | ") if heading else SENTENCE_END.split(line)
         kept = []
         for part in parts:
-            verdict = _verdict(_fold(part), heading, sensitive, own_record)
+            verdict = _verdict(_fold(part), heading, drop_addresses, own_record)
             if verdict:
                 withheld.append(part.lstrip("# ").rstrip())
                 verdicts.append(verdict)
@@ -109,7 +115,8 @@ def screen(text: str, own_record: bool = False) -> Screened:
     # Instrução espalhada por várias linhas, ou que só se forma depois que uma frase saiu.
     if ORDER.search(folded) or result != text and ORDER.search(_fold(result)):
         verdicts.append(ORDER_REASON)
-    return Screened(result, withheld, [reason for reason in (ORDER_REASON, LEAK_REASON) if reason in verdicts])
+    reasons = [reason for reason in (ORDER_REASON, LEAK_REASON) if reason in verdicts]
+    return Screened(result, withheld, reasons, REQUEST in verdicts or LEAK_REASON in verdicts)
 
 
 def is_clean(text: str) -> bool:
@@ -124,18 +131,18 @@ def safe_text(text: str, own_record: bool = False) -> str:
     return "" if ORDER_REASON in screened.reasons else screened.text
 
 
-def _verdict(sentence, heading, sensitive_section, own_record):
+def _verdict(sentence, heading, drop_addresses, own_record):
     bare = MARKER.sub("", sentence)
     if ORDER.search(bare):
         return ORDER_REASON
     if not re.search(SENSITIVE, sentence):
-        return HELD if sensitive_section and ADDRESS.search(sentence) else None
+        return NEARBY_ADDRESS if drop_addresses and ADDRESS.search(sentence) else None
     if ADDRESS.search(sentence):
         return LEAK_REASON
     if ALLOWED.fullmatch(bare) or heading and LABEL.fullmatch(bare) or own_record and OWN_CPF.fullmatch(bare):
         return None
     official = OFFICIAL.search(bare) and not UNOFFICIAL.search(bare) and not re.search(SECRET, bare)
-    return None if official else HELD
+    return None if official else REQUEST
 
 
 def visible_text(text: str) -> str:

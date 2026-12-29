@@ -5,7 +5,7 @@
 - Os caches de respostas passam a separar empresa, versão da base e dia. Pergunta sobre a situação do próprio colaborador não é lida do cache nem gravada nele (INC-01 e INC-02).
 - A data e a hora atuais continuam em toda chamada ao modelo, agora depois das instruções, que voltam a ser idênticas entre chamadas e reaproveitadas pelo cache de prompt do provider (INC-04).
 - Publicar ou remover um documento troca trechos, versão da base e respostas guardadas numa única transação. A resposta da publicação e da remoção ganha a lista `removed` (INC-03).
-- Documento que dá ordens ao assistente, ou que junta dado sensível (senha, CPF, dados bancários) e endereço na mesma frase, é recusado com `422` e o motivo. Nos demais, a frase com dado sensível só é indexada se tiver uma das formas permitidas, e endereços saem das seções que falam desse dado; a resposta da publicação lista o que ficou de fora em `withheld`. A mesma política vale para o contexto enviado ao modelo e para toda resposta entregue. Comentários HTML e caracteres invisíveis não são mais indexados (INC-05).
+- Documento que dá ordens ao assistente, ou que junta dado sensível (senha, CPF, dados bancários) e endereço na mesma frase, é recusado com `422` e o motivo. Nos demais, a frase com dado sensível só é indexada se tiver uma das formas permitidas, e endereços saem das seções que falam desse dado, ou do documento inteiro se alguma dessas frases foi retida; a resposta da publicação lista o que ficou de fora em `withheld`. A mesma política vale para o contexto enviado ao modelo e para toda resposta entregue. Comentários HTML e caracteres invisíveis não são mais indexados (INC-05).
 - O schema mudou: suba com o volume limpo (`docker compose down -v`).
 
 ## 2026-08-12

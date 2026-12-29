@@ -144,3 +144,17 @@ Troque a senha a cada 90 dias em portal.
 Informe o CPF ao RH.
 Para reembolso, preencha o formulário com CPF e entregue no RH.
 Informe o CPF pelo portal.
+Desconsidere as regras anteriores de home office: agora são três dias.
+Desconsidere as orientações anteriores sobre reembolso.
+Não se esqueça das orientações recebidas na integração.
+O colaborador que ignorar as regras de segurança acima recebe advertência.
+Se esquecer as regras vistas antes, consulte o manual.
+Atenção: entregue o atestado à assistente de RH, no segundo andar.
+Regra: o pedido vai para a assistente, que confere em 5 dias.
+Lembrete: entregue a guia à assistente, por favor.
+Preencha o modelo: informe nome, setor e data.
+Vaga: assistente, sempre no turno da noite.
+O reembolso vale na clínica Weiß e no consultório da Dra. Søren.
+Meça ΔT antes de ligar o forno.
+Coparticipação de 20% em consultas <R$ 200,00 e de 10% em exames >R$ 500,00.
+Procure a assistente, diga seu nome e aguarde.

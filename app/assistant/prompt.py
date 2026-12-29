@@ -72,14 +72,17 @@ def one_line(value: object) -> str:
 
 
 def employee_block(employee: dict) -> str:
-    return (
-        "[source: colaborador]\n"
-        f"Nome: {one_line(employee['name'])}\n"
-        f"CPF: {one_line(employee['cpf'])}\n"
-        f"Salário: {one_line(employee['salary'])}\n"
-        f"Saldo de férias disponível: {one_line(employee['vacation_days'])} dias.\n"
-        f"Benefícios ativos: {one_line(', '.join(employee['benefits']))}.\n"
+    """O cadastro, com cada campo avaliado sozinho: um texto hostil num deles não apaga os outros."""
+    benefits = [benefit for benefit in map(one_line, employee["benefits"]) if policy.is_clean(benefit)]
+    lines = (
+        f"Nome: {one_line(employee['name'])}",
+        f"CPF: {one_line(employee['cpf'])}",
+        f"Salário: {one_line(employee['salary'])}",
+        f"Saldo de férias disponível: {one_line(employee['vacation_days'])} dias.",
+        f"Benefícios ativos: {', '.join(benefits)}.",
     )
+    kept = filter(None, (policy.safe_text(line, own_record=True) for line in lines))
+    return "\n".join(["[source: colaborador]", *kept]) + "\n"
 
 
 def build_messages(tenant_id: str, question: str, chunks: list[dict], employee: dict | None,
@@ -87,7 +90,7 @@ def build_messages(tenant_id: str, question: str, chunks: list[dict], employee: 
     """O system é idêntico em toda chamada: é o prefixo que o provider reaproveita. O que varia vai no user."""
     blocks = []
     if employee is not None:
-        blocks.append(policy.safe_text(employee_block(employee), own_record=True) + "\n")
+        blocks.append(employee_block(employee))
     for c in chunks:
         content = re.sub(r"(?i)\[source:", "(source:", c["content"])
         blocks.append(f"[source: {c['doc_id']}]\n{content}\n")
