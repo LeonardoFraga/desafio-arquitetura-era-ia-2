@@ -110,8 +110,8 @@ O relatório de cada execução é um JSON em `evals/reports/`, com data, ambien
 
 O workflow [`quality-gate.yml`](.github/workflows/quality-gate.yml) roda os testes unitários e o gate em todo push e pull request, em `production` e em `development`.
 
-- [Execução aprovada na `main`](LINK_CI_APROVADO)
-- [Execução reprovada, com a correção do INC-01 desfeita de propósito](LINK_CI_REPROVADO)
+- [Execução aprovada na `main`](https://github.com/LeonardoFraga/desafio-arquitetura-era-ia-2/actions/runs/52603289957)
+- [Execução reprovada, com a correção do INC-01 desfeita de propósito](https://github.com/LeonardoFraga/desafio-arquitetura-era-ia-2/actions/runs/52603452371)
 
 ## Mapa de decisões
 
