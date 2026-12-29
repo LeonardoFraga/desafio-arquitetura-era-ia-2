@@ -89,7 +89,7 @@ def reindex(tenant_id: str) -> dict:
             summary["unchanged"].append(doc_id)
             continue
         pieces = chunk(title, content)
-        vectors = llm.embed(pieces) if pieces else []
+        vectors = llm.embed(pieces)[0] if pieces else []
         with db.connect() as conn:
             conn.execute("DELETE FROM chunks WHERE tenant_id = %s AND doc_id = %s", (tenant_id, doc_id))
             for ordinal, (text, vector) in enumerate(zip(pieces, vectors)):

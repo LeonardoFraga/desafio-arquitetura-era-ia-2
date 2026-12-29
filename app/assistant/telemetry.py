@@ -1,10 +1,13 @@
-"""Traces da aplicação, exportados por OTLP/HTTP."""
+"""Traces da aplicação, exportados por OTLP/HTTP para o Collector."""
+
+from contextlib import contextmanager
 
 from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.trace import SpanKind, Status, StatusCode
 
 from . import config
 
@@ -19,3 +22,22 @@ def setup() -> None:
 
 
 tracer = trace.get_tracer("assistant")
+
+
+@contextmanager
+def span(name: str, attributes: dict | None = None, kind: SpanKind = SpanKind.INTERNAL):
+    with tracer.start_as_current_span(name, kind=kind, attributes=attributes,
+                                      record_exception=False, set_status_on_exception=False) as current:
+        try:
+            yield current
+        except Exception as exc:
+            # Só o tipo: a mensagem da exceção pode carregar conteúdo.
+            current.set_attribute("error.type", type(exc).__name__)
+            current.set_status(Status(StatusCode.ERROR))
+            raise
+
+
+def set_content(current: trace.Span, key: str, value: str) -> None:
+    """Único caminho para pergunta, mensagens e resposta entrarem num span."""
+    if config.CAPTURE_CONTENT:
+        current.set_attribute(key, value)
