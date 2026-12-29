@@ -81,3 +81,25 @@ Num `ask`, `requires` traz as precondições (se falham, `ERROR`) e `expect`, os
 `observed` guarda o que cada passo recebeu (status, `origin`, resposta e fontes). CPF e salário são mascarados antes de gravar.
 
 `baselines/v1-baseline.json` é o relatório da aplicação recebida, gerado a partir de um ambiente limpo. Ele é o ponto de comparação das versões seguintes e não é regerado.
+
+## Gate
+
+```
+python3 evals/gate.py
+```
+
+Roda a suíte, grava o relatório em `evals/reports/` e compara cada item, por `id`, com `baselines/v1-baseline.json`. Como na suíte, o ambiente precisa estar recém-subido.
+
+| Agora | Na baseline | Resultado |
+|---|---|---|
+| `ERROR` | qualquer | reprova: o avaliador não conseguiu executar |
+| `FAIL` em item com `incident` | qualquer | reprova |
+| `FAIL` | `PASS` | reprova: regressão |
+| `FAIL` | ausente | reprova: item novo precisa passar |
+| `FAIL` sem `incident` | `FAIL` | aparece como `CONHECIDO` e não reprova |
+| não executado | presente | reprova: o item sumiu da suíte |
+| `PASS` | qualquer | aprova |
+
+O código de saída é `0` se aprovou e `1` se reprovou. Baseline ausente, vazia ou ilegível e falha do próprio gate também reprovam. O gate não regrava a baseline.
+
+As regras têm testes que rodam sem o ambiente: `python3 -m unittest discover tests`. O workflow `.github/workflows/quality-gate.yml` roda esses testes e o gate em todo push e pull request, em `production` e em `development`.
