@@ -21,7 +21,6 @@ def lock(conn: psycopg.Connection, tenant_id: str) -> None:
 
 
 def upsert_document(conn: psycopg.Connection, tenant_id: str, doc_id: str, title: str, content: str) -> None:
-    title = documents.clean_title(title) or doc_id
     conn.execute(
         "INSERT INTO documents (tenant_id, doc_id, title, content, content_hash) VALUES (%s, %s, %s, %s, %s) "
         "ON CONFLICT (tenant_id, doc_id) DO UPDATE SET title = EXCLUDED.title, content = EXCLUDED.content, "
@@ -37,13 +36,13 @@ class ContentRejected(Exception):
 
 
 def publish(tenant_id: str, doc_id: str, title: str, content: str) -> dict:
-    reasons = documents.review(title, content)
-    if reasons:
-        raise ContentRejected(reasons)
+    review = documents.review(doc_id, title, content)
+    if review.reasons:
+        raise ContentRejected(review.reasons)
     with db.transaction() as conn:
         lock(conn, tenant_id)
-        upsert_document(conn, tenant_id, doc_id, title, content)
-        return reindex(conn, tenant_id)
+        upsert_document(conn, tenant_id, doc_id, review.title, content)
+        return {"reindex": reindex(conn, tenant_id), "withheld": review.withheld}
 
 
 def revoke(tenant_id: str, doc_id: str) -> dict | None:
@@ -75,7 +74,7 @@ def reindex(conn: psycopg.Connection, tenant_id: str) -> dict:
         if indexed.get(doc_id) == doc_hash:
             summary["unchanged"].append(doc_id)
             continue
-        pieces = documents.chunk(title, content)
+        pieces = documents.read(title, content)[0]
         vectors = llm.embed(pieces)[0] if pieces else []
         delete_chunks(conn, tenant_id, doc_id)
         for ordinal, (text, vector) in enumerate(zip(pieces, vectors)):

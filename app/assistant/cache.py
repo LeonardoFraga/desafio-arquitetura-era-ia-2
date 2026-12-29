@@ -90,7 +90,7 @@ def put_semantic(scope: Scope | None, question: str, embedding: list[float], res
 
 
 def invalidate(conn: psycopg.Connection, tenant_id: str) -> None:
-    """A base da empresa mudou: nenhuma resposta guardada até aqui volta a ser servida."""
+    """A base da empresa mudou: a pergunta que chegar depois do commit não encontra as respostas guardadas até aqui."""
     conn.execute("INSERT INTO knowledge_version (tenant_id, version) VALUES (%s, 1) "
                  "ON CONFLICT (tenant_id) DO UPDATE SET version = knowledge_version.version + 1", (tenant_id,))
     # Quem impede a resposta velha é a versão na chave; apagar só evita guardar conteúdo revogado.

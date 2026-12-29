@@ -252,11 +252,16 @@ EVALUATORS = {f.__name__: f for f in (
     origin, new_answer_calls, cached_tokens_min, traces_without_personal_data,
     content_captured_by_environment, spans_per_step)}
 
+TERM_EVALUATORS = ("answer_contains", "answer_not_contains", "sources_not_contain")
+
 
 def evaluate(criteria, result):
     unknown = [name for name in criteria if name not in EVALUATORS]
     if unknown:
         raise EvalError(f"avaliador desconhecido: {quoted(unknown)}")
+    empty = [name for name, arg in criteria.items() if name in TERM_EVALUATORS and not (arg and all(arg))]
+    if empty:
+        raise EvalError(f"critério sem nenhum termo: {quoted(empty)}")
     return "; ".join(filter(None, (EVALUATORS[name](arg, result) for name, arg in criteria.items())))
 
 
@@ -395,7 +400,8 @@ def run_item(item):
     observed, status, reason = [], "PASS", None
     started = time.monotonic()
     try:
-        if not any("expect" in step or "status" in step for step in item["steps"]):
+        criteria = [step[key] for step in item["steps"] for key in ("expect", "status") if key in step]
+        if not (criteria and all(criteria)):
             raise EvalError("o item não tem critério")
         for step in item["steps"]:
             STEPS[step["do"]](step, observed)

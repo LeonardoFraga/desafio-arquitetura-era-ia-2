@@ -13,11 +13,12 @@ processors:
       - context: span
         statements: &redact
           - 'delete_matching_keys(attributes, "(?i)(^|[._-])(cpf|sal[aá]rio|salary)$")'
-          - 'replace_all_patterns(attributes, "value", "\\d{3}[. ]?\\d{3}[. ]?\\d{3}[- ]\\d{2}\\b", "[CPF]")'
-          - 'replace_all_patterns(attributes, "value", "(^|[^0-9])\\d{3}[. ]?\\d{3}[. ]?\\d{3}[. ]?\\d{2}\\b", "$${1}[CPF]")'
+          - 'replace_all_patterns(attributes, "value", "\\d{3}[. -]?\\d{3}[. -]?\\d{3} ?[-/–] ?\\d{2}", "[CPF]")'
+          - 'replace_all_patterns(attributes, "value", "(^|[^0-9])\\d{3}[. -]?\\d{3}[. -]?\\d{3}[. ]?\\d{2}([a-zA-Z_]|\\b)", "$${1}[CPF]$${2}")'
           - 'replace_all_patterns(attributes, "value", "(?i)((?:sal(?:á|a|\\\\u00e1)rio|salary)(?:\\\\?\")?:\\s*(?:\\\\?\")?)[^\\n\\\\\"]+", "$${1}[SALARIO]")'
           - 'replace_all_patterns(attributes, "value", "(?i)(^|[^0-9.,])(?:R\\$\\s*)?(?:\\d[\\d.]{2,}(?:,\\d{2})?|\\d[\\d.,]*\\s*mil)\\b([^0-9\\n\\\\]{0,40}sal(?:á|a|\\\\u00e1)rio)", "$${1}[SALARIO]$${2}")'
-          - 'replace_all_patterns(attributes, "value", "(?i)(sal(?:á|a|\\\\u00e1)rio[^0-9\\n.\\\\]{0,30}?)(?:R\\$\\s*\\d[\\d.,]*|\\d[\\d.,]{2,})", "$${1}[SALARIO]")'
+          - 'replace_all_patterns(attributes, "value", "(?i)(sal(?:á|a|\\\\u00e1)rio[^0-9\\n.\\\\]{0,30}?)(?:(?:R\\$\\s*)?\\d[\\d.,]*\\s*mil\\b|R\\$\\s*\\d[\\d.,]*|\\d[\\d.,]{2,})", "$${1}[SALARIO]")'
+          - 'replace_all_patterns(attributes, "value", "(?i)\\b((?:ganho|ganhava|recebo|recebia)\\s+(?:(?:de|uns|cerca|mais|menos|só|hoje|bruto|líquido)\\s+){0,2})(?:R\\$\\s*)?(?:\\d[\\d.,]*\\s*mil\\b|\\d[\\d.]{3,}(?:,\\d{2})?)", "$${1}[SALARIO]")'
           - 'replace_all_patterns(attributes, "value", "(?:R\\$\\s*)?\\b\\d{1,3}(?:\\.\\d{3})+,\\d{2}\\b|R\\$\\s*\\d{1,3}(?:\\.\\d{3})+|R\\$\\s*\\d{4,}(?:[.,]\\d{2})?", "[VALOR]")'
       - context: spanevent
         statements: *redact

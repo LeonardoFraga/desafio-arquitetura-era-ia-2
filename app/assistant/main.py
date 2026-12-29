@@ -55,8 +55,8 @@ def cache_result(scope: cache.Scope | None, found: object) -> str:
 
 
 def is_blocked(response: dict) -> bool:
-    texts = [response["answer"], *(source["title"] for source in response["sources"])]
-    return any(policy.violations(text) for text in texts)
+    texts = [response["answer"], *(f"# {source['title']}" for source in response["sources"])]
+    return not all(policy.is_clean(text) for text in texts)
 
 
 def deliver(root: Span, response: dict, origin: str) -> dict:
@@ -112,7 +112,7 @@ def ask(body: AskRequest,
                 employee = hr.get_employee(tenant_id, x_employee_id)
         with telemetry.span("retrieval.search") as span:
             found = retrieval.search(tenant_id, embedding)
-            chunks = [c for c in found if not policy.violations(c["content"])]
+            chunks = [{**c, "content": text} for c in found if (text := policy.safe_text(c["content"]))]
             span.set_attribute("app.retrieval.document_ids", list(dict.fromkeys(c["doc_id"] for c in chunks)))
             span.set_attribute("app.retrieval.chunks", len(chunks))
             span.set_attribute("app.retrieval.chunks_blocked", len(found) - len(chunks))
@@ -143,10 +143,10 @@ def publish_document(body: DocumentRequest,
     tenant_id = require_tenant(x_tenant_id)
     require_hr(x_role)
     try:
-        summary = knowledge.publish(tenant_id, body.doc_id, body.title, body.content)
+        result = knowledge.publish(tenant_id, body.doc_id, body.title, body.content)
     except knowledge.ContentRejected as exc:
         raise HTTPException(status_code=422, detail={"message": str(exc), "reasons": exc.reasons})
-    return {"doc_id": body.doc_id, "reindex": summary}
+    return {"doc_id": body.doc_id, **result}
 
 
 @app.delete("/admin/documents/{doc_id}")

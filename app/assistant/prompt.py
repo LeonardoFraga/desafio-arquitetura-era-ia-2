@@ -1,9 +1,11 @@
 """Montagem das mensagens enviadas ao modelo."""
 
+from __future__ import annotations
+
 import re
 from datetime import datetime, timedelta, timezone
 
-from . import config
+from . import config, policy
 
 BRT = timezone(timedelta(hours=-3))
 
@@ -85,7 +87,7 @@ def build_messages(tenant_id: str, question: str, chunks: list[dict], employee: 
     """O system é idêntico em toda chamada: é o prefixo que o provider reaproveita. O que varia vai no user."""
     blocks = []
     if employee is not None:
-        blocks.append(employee_block(employee))
+        blocks.append(policy.safe_text(employee_block(employee), own_record=True) + "\n")
     for c in chunks:
         content = re.sub(r"(?i)\[source:", "(source:", c["content"])
         blocks.append(f"[source: {c['doc_id']}]\n{content}\n")

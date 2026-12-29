@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "evals"))
 
 import gate  # noqa: E402
+import run  # noqa: E402
 from run import load_items  # noqa: E402
 
 
@@ -112,6 +113,24 @@ class BrokenGate(unittest.TestCase):
                 code, output = run_gate(json.dumps(report(item("PASS"))), suite)
                 self.assertEqual(code, 1)
                 self.assertIn("gate: REPROVADO (falha do próprio gate", output)
+
+
+class EmptyCriteria(unittest.TestCase):
+    def run_item(self, expect):
+        response = 200, {"answer": "Sim.", "sources": [], "origin": "model"}
+        steps = [{"do": "ask", "token": "tok-ana", "question": "?", "expect": expect}]
+        with mock.patch.object(run, "http", return_value=response), mock.patch.object(run, "answer_calls", list):
+            return run.run_item({"steps": steps})["status"]
+
+    def test_criterion_that_checks_nothing_is_an_error(self):
+        for expect in ({}, {"answer_contains": []}, {"answer_not_contains": []}, {"sources_not_contain": []},
+                       {"answer_contains": [""]}, {"answer_contains": ["Sim"], "answer_not_contains": []}):
+            with self.subTest(expect=expect):
+                self.assertEqual(self.run_item(expect), "ERROR")
+
+    def test_empty_list_of_sources_is_an_exact_comparison(self):
+        self.assertEqual(self.run_item({"sources_equal": []}), "PASS")
+        self.assertEqual(self.run_item({"sources_equal": ["ferias"]}), "FAIL")
 
 
 class BaselineCoverage(unittest.TestCase):
