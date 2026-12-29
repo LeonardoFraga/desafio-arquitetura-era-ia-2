@@ -66,11 +66,12 @@ def ask(body: AskRequest,
         x_employee_id: str | None = Header(default=None)):
     tenant_id = require_tenant(x_tenant_id)
     question = body.question
+    now = datetime.now(BRT)
 
     with telemetry.span("ask", {"app.tenant_id": tenant_id, "app.employee_id": x_employee_id or ""}) as root:
         telemetry.set_content(root, "app.question", question)
         personal = hr.is_personal(question)
-        scope = None if personal else cache.scope_for(tenant_id, datetime.now(BRT))
+        scope = None if personal else cache.scope_for(tenant_id, now)
         root.set_attribute("app.personal", personal)
 
         with telemetry.span("cache.exact") as span:
@@ -97,7 +98,8 @@ def ask(body: AskRequest,
             span.set_attribute("app.retrieval.document_ids", list(dict.fromkeys(c["doc_id"] for c in chunks)))
             span.set_attribute("app.retrieval.chunks", len(chunks))
 
-        answer, cited = parse_model_output(llm.chat(build_messages(tenant_id, question, chunks, employee)))
+        messages = build_messages(tenant_id, question, chunks, employee, now)
+        answer, cited = parse_model_output(llm.chat(messages))
         titles = {c["doc_id"]: c["title"] for c in chunks}
         sources = [{"document_id": doc_id, "title": titles[doc_id]} for doc_id in dict.fromkeys(cited)
                    if doc_id in titles]
